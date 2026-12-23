@@ -216,8 +216,8 @@ def publish(config,m,port):
     records=cf(config,recbase+"?name="+urllib.parse.quote(host))
     ensure(len(records)<=1 and all(r.get("type")=="CNAME" and r.get("content")==target and r.get("proxied") for r in records),"DNS hostname collision")
     if m["access"]=="protected": confirm_access(config,t,host)
-    configdata=cf(config,base)
-    ingress=configdata.get("config",{}).get("ingress",[])
+    configdata=cf(config,base) or {}
+    ingress=(configdata.get("config") or {}).get("ingress") or []
     service=f"http://127.0.0.1:{port}"
     matches=[r for r in ingress if r.get("hostname")==host]
     ensure(not matches or len(matches)==1 and matches[0].get("service")==service,"Tunnel hostname collision")
@@ -225,7 +225,7 @@ def publish(config,m,port):
         fallback=[r for r in ingress if not r.get("hostname")]
         ensure(not fallback or fallback==[{"service":"http_status:404"}],"Unexpected tunnel catch-all; inspect manually")
         new=[r for r in ingress if r.get("hostname")]+[{"hostname":host,"service":service},{"service":"http_status:404"}]
-        cf(config,base,"PUT",{"config":{**configdata.get("config",{}),"ingress":new}})
+        cf(config,base,"PUT",{"config":{**(configdata.get("config") or {}),"ingress":new}})
     if not records: cf(config,recbase,"POST",{"type":"CNAME","name":host,"content":target,"proxied":True})
 def process(config,repo,branch,sha,manifest,state):
     m=normalize_manifest(manifest,config["zone"])
@@ -296,8 +296,8 @@ def main():
         with os.fdopen(fd,"w") as f: f.write(token)
         # New tunnel gets a deny-by-default ingress. Do not overwrite existing route configuration.
         base=f"/accounts/{t['account']}/cfd_tunnel/{t['id']}/configurations"
-        current=cf(config,base)
-        if not current.get("config",{}).get("ingress"):
+        current=cf(config,base) or {}
+        if not (current.get("config") or {}).get("ingress"):
             cf(config,base,"PUT",{"config":{"ingress":[{"service":"http_status:404"}]}})
         print("Hosting tunnel configured (token kept on VM).")
     else:
@@ -306,4 +306,3 @@ def main():
 if __name__=="__main__":
     try: main()
     except DeployError as e: sys.exit(str(e))
-
