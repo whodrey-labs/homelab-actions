@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare tunnel for dedicated hosting VM
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/whodrey-deploy/tunnel.token
+[Service]
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run --token-file /etc/whodrey-deploy/tunnel.token
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
+

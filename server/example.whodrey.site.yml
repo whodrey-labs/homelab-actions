@@ -1,0 +1,13 @@
+# Copy to whodrey.site.yml in any repository you want to deploy.
+enabled: false
+name: my-app
+hostname: my-app.whodrey.com
+type: docker
+service: web
+container_port: 80
+# host_port: 18000  # Optional; allocated automatically otherwise.
+# compose_file: compose.yml
+health_path: /
+# private = local-only; public = Internet; protected = Cloudflare Access
+access: private
+

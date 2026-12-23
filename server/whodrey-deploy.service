@@ -1,0 +1,13 @@
+[Unit]
+Description=Deploy opted-in GitHub webapps
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/etc/whodrey-deploy/config.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/whodrey-deploy/deploy.py poll
+UMask=0077
+TimeoutStartSec=45min
+
